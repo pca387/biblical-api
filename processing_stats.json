@@ -1,0 +1,188 @@
+{
+  "total_files": 30,
+  "processed": 30,
+  "failed": 0,
+  "total_fragments": 324,
+  "files_info": [
+    {
+      "id": "rok_c_karmie_was_czym_sam_zyje_ojcowie_koscioa",
+      "title": "Rok C Karmię Was czym sam żyję Ojcowie Kościoła",
+      "fragments": 3,
+      "words": 196906
+    },
+    {
+      "id": "rok_b_karmie_was_czym_sam_zyje",
+      "title": "Rok B Karmię Was czym sam Żyję",
+      "fragments": 3,
+      "words": 194670
+    },
+    {
+      "id": "rok_a_karmie_was_czym_sam_zyje",
+      "title": "Rok A Karmię Was czym sam Żyję",
+      "fragments": 3,
+      "words": 197847
+    },
+    {
+      "id": "samarytanin_a_dragua",
+      "title": "Samarytanin A Draguła",
+      "fragments": 1,
+      "words": 859
+    },
+    {
+      "id": "komentarz_do_marka",
+      "title": "Komentarz do Marka",
+      "fragments": 2,
+      "words": 15939
+    },
+    {
+      "id": "jacek_salij_op___kazania_radiowe",
+      "title": "Jacek Salij OP - Kazania radiowe",
+      "fragments": 12,
+      "words": 141419
+    },
+    {
+      "id": "boze_narodzenie_a_dragua",
+      "title": "Boże Narodzenie A. Draguła",
+      "fragments": 1,
+      "words": 1431
+    },
+    {
+      "id": "list_do_galatow_9169193c_1dba_4a5d_b945_ee8ed75e5814_5206815_1713776006",
+      "title": "list-do-galatow_9169193c-1dba-4a5d-b945-ee8ed75e5814_5206815_1713776006",
+      "fragments": 7,
+      "words": 77225
+    },
+    {
+      "id": "antoni_paciorek_nkb_ewangelia_sw_mateusza_cz_1",
+      "title": "Antoni_Paciorek-NKB_Ewangelia_sw_Mateusza_cz_1",
+      "fragments": 22,
+      "words": 256092
+    },
+    {
+      "id": "ewangelia_wedlug_sw_jana_0d8263ee_f309_495a_8496_030d2bd314e9_5206815_1713775895",
+      "title": "ewangelia-wedlug-sw-jana_0d8263ee-f309-495a-8496-030d2bd314e9_5206815_1713775895",
+      "fragments": 12,
+      "words": 133505
+    },
+    {
+      "id": "list_sw_jakuba_pierwszy_drugi_trzeci_list_sw_jana_1f4aa1b8_7811_4842_91ed_0ef1dd78c550_5206815_1713776051",
+      "title": "list-sw-jakuba-pierwszy-drugi-trzeci-list-sw-jana_1f4aa1b8-7811-4842-91ed-0ef1dd78c550_5206815_1713776051",
+      "fragments": 9,
+      "words": 99215
+    },
+    {
+      "id": "ewangelia_wedlug_sw_marka_016f0d76_26da_422c_b610_a02b1b19337d_5206815_1713775913",
+      "title": "ewangelia-wedlug-sw-marka_016f0d76-26da-422c-b610-a02b1b19337d_5206815_1713775913",
+      "fragments": 12,
+      "words": 127935
+    },
+    {
+      "id": "nkb_ew_lukasza_cz1_mickiewicz",
+      "title": "NKB_Ew_Lukasza_cz1_Mickiewicz",
+      "fragments": 24,
+      "words": 285108
+    },
+    {
+      "id": "list_do_hebrajczykow_8b8539c1_0427_4063_95c2_b2b3e11d7171_5206815_1713775991",
+      "title": "list-do-hebrajczykow_8b8539c1-0427-4063-95c2-b2b3e11d7171_5206815_1713775991",
+      "fragments": 11,
+      "words": 124469
+    },
+    {
+      "id": "dzieje_apostolskie",
+      "title": "Dzieje Apostolskie",
+      "fragments": 12,
+      "words": 135296
+    },
+    {
+      "id": "dzieje_apostolskie_657fe0d2_2a01_4957_a663_1db0cbae89a5_5206815_1713774939",
+      "title": "dzieje-apostolskie_657fe0d2-2a01-4957-a663-1db0cbae89a5_5206815_1713774939",
+      "fragments": 12,
+      "words": 135296
+    },
+    {
+      "id": "ewangelia_wedlug_sw_lukasza_26d1393e_8f01_4e5a_aa66_f1223c5927ad_5206815_1713775929",
+      "title": "ewangelia-wedlug-sw-lukasza_26d1393e-8f01-4e5a-aa66-f1223c5927ad_5206815_1713775929",
+      "fragments": 14,
+      "words": 159456
+    },
+    {
+      "id": "artur_malina_nkb_ewangelia_wg_sw_marek_cz_1",
+      "title": "Artur_Malina-NKB_Ewangelia_wg_sw_Marek_cz_1",
+      "fragments": 19,
+      "words": 216106
+    },
+    {
+      "id": "list_do_rzymian_bd44db5c_19ff_42d6_a925_9c8d57d60a3c_5206815_1713775877",
+      "title": "list-do-rzymian_bd44db5c-19ff-42d6-a925-9c8d57d60a3c_5206815_1713775877",
+      "fragments": 11,
+      "words": 128979
+    },
+    {
+      "id": "pierwszy_list_do_koryntian_ca122206_87c6_4601_953e_9f93e4dc5dd0_5206815_1713775860",
+      "title": "pierwszy-list-do-koryntian_ca122206-87c6-4601-953e-9f93e4dc5dd0_5206815_1713775860",
+      "fragments": 11,
+      "words": 124263
+    },
+    {
+      "id": "drugi_list_do_koryntian_6ef2a93c_5017_4e4b_afaf_13bb058797b2_5206815_1713776021",
+      "title": "drugi-list-do-koryntian_6ef2a93c-5017-4e4b-afaf-13bb058797b2_5206815_1713776021",
+      "fragments": 11,
+      "words": 123559
+    },
+    {
+      "id": "pierwszy_i_drugi_list_sw_piotra_list_sw_judy_7070a27c_1e9f_4345_9d42_7535ea4cb4a2_5206815_1713776036",
+      "title": "pierwszy-i-drugi-list-sw-piotra-list-sw-judy_7070a27c-1e9f-4345-9d42-7535ea4cb4a2_5206815_1713776036",
+      "fragments": 7,
+      "words": 81824
+    },
+    {
+      "id": "pierwszy_i_drugi_list_do_tymoteusza_list_do_tytusa_c56953dc_a188_4a64_baf1_c6a4204d58fb_5206815_1713775976",
+      "title": "pierwszy-i-drugi-list-do-tymoteusza-list-do-tytusa_c56953dc-a188-4a64-baf1-c6a4204d58fb_5206815_1713775976",
+      "fragments": 9,
+      "words": 93237
+    },
+    {
+      "id": "listy_do_filipian_kolosan_filemona_c1352337_3558_4fc3_a95f_b7c80160c602_5206815_1713775947",
+      "title": "listy-do-filipian-kolosan-filemona_c1352337-3558-4fc3-a95f-b7c80160c602_5206815_1713775947",
+      "fragments": 9,
+      "words": 95899
+    },
+    {
+      "id": "pierwszy_i_drugi_list_do_tesaloniczan_84a227df_1163_4556_bae1_44f0c3ae8295_5206815_1713775818",
+      "title": "pierwszy-i-drugi-list-do-tesaloniczan_84a227df-1163-4556-bae1-44f0c3ae8295_5206815_1713775818",
+      "fragments": 7,
+      "words": 70871
+    },
+    {
+      "id": "pierwszy_i_drugi_list_do_tesaloniczan_84a227df_1163_4556_bae1_44f0c3ae8295_5206815_1713775049",
+      "title": "pierwszy-i-drugi-list-do-tesaloniczan_84a227df-1163-4556-bae1-44f0c3ae8295_5206815_1713775049",
+      "fragments": 7,
+      "words": 70871
+    },
+    {
+      "id": "antoni_paciorek_nkb_ewangelia_sw_mateusza_cz_2",
+      "title": "Antoni_Paciorek-NKB_Ewangelia_sw_Mateusza_cz_2",
+      "fragments": 29,
+      "words": 343200
+    },
+    {
+      "id": "nkb_ew_lukasza_cz2_mickiewicz",
+      "title": "NKB_Ew_Lukasza_cz2_Mickiewicz",
+      "fragments": 25,
+      "words": 291375
+    },
+    {
+      "id": "ewangelia_wedlug_sw_mateusza_5d7f0550_9d98_4df2_867b_877e4dab453a_5206815_1713775962",
+      "title": "ewangelia-wedlug-sw-mateusza_5d7f0550-9d98-4df2-867b-877e4dab453a_5206815_1713775962",
+      "fragments": 12,
+      "words": 139514
+    },
+    {
+      "id": "list_do_efezjan_a32b73d1_3597_4d4a_a80a_866f1c9b705a_5206815_1713775840",
+      "title": "list-do-efezjan_a32b73d1-3597-4d4a-a80a-866f1c9b705a_5206815_1713775840",
+      "fragments": 7,
+      "words": 77860
+    }
+  ]
+}

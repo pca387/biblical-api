@@ -1,0 +1,7 @@
+*.pyc
+__pycache__/
+venv/
+.env
+biblical_knowledge_txt/
+biblical_fragments/
+*.db-journal
