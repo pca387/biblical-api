@@ -1,14 +1,13 @@
 services:
   - type: web
-    name: biblical-knowledge-api
+    name: biblical-api
     runtime: python
     buildCommand: "pip install -r requirements.txt"
-    startCommand: "gunicorn biblical_server_render:app"
+    startCommand: "gunicorn biblical_server_simple:app --bind 0.0.0.0:$PORT"
     envVars:
-      - key: DATABASE_PATH
-        value: biblical_index.db
       - key: PYTHON_VERSION
         value: 3.11.0
-    healthCheckPath: /health
-    plan: free
-    autoDeploy: false
+    disk:
+      name: biblical-data
+      mountPath: /opt/render/project/src
+      sizeGB: 1

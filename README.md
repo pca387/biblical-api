@@ -1,180 +1,100 @@
-# 📚 Automatyczny Konwerter Bazy Wiedzy Biblijnej
+# Biblical Knowledge Base API
 
-## 🎯 Cel projektu
-Automatyczne pobieranie, konwersja i przygotowanie komentarzy biblijnych z serwera Netlify do formatu odpowiedniego dla Projektu Claude.
+API REST z bazą 31 tekstów biblijnych, gotowe do integracji z Claude AI.
 
-## ✨ Funkcje
-- ✅ Automatyczne pobieranie wszystkich plików HTML
-- ✅ Konwersja HTML → czysty tekst
-- ✅ Inteligentny podział na fragmenty (max 12k słów)
-- ✅ Zachowanie kontekstu biblijnego
-- ✅ Gotowe do wgrania do Claude Projects
+## 📋 Zawartość projektu
 
-## 📋 Wymagania
-- Python 3.8 lub nowszy
-- Połączenie internetowe
-- ~500 MB wolnego miejsca na dysku
+- **biblical_server_simple.py** - serwer Flask z API
+- **biblical_index.db** - baza SQLite z 31 dokumentami
+- **requirements.txt** - zależności Python
+- **render.yaml** - konfiguracja dla Render.com
 
-## 🚀 Szybki start
+## 🚀 Lokalne uruchomienie
 
-### Windows:
-```batch
-1. Pobierz wszystkie pliki do jednego folderu
-2. Kliknij dwukrotnie: run_converter.bat
-3. Poczekaj na zakończenie procesu
-4. Pliki znajdziesz w folderze 'biblical_fragments'
-```
-
-### Linux/Mac:
 ```bash
-1. Pobierz wszystkie pliki do jednego folderu
-2. Otwórz terminal w tym folderze
-3. Uruchom: chmod +x run_converter.sh
-4. Uruchom: ./run_converter.sh
-5. Pliki znajdziesz w folderze 'biblical_fragments'
-```
+# Aktywacja virtual environment
+source venv/bin/activate
 
-### Ręczna instalacja:
-```bash
-# Zainstaluj wymagania
+# Instalacja zależności
 pip install -r requirements.txt
 
-# Uruchom główny skrypt
-python process_biblical_knowledge.py
-
-# Opcjonalnie: inteligentny podział
-python smart_splitter.py
+# Uruchomienie serwera
+python biblical_server_simple.py
 ```
 
-## 📂 Struktura plików wyjściowych
+Serwer będzie dostępny na: http://localhost:5001
 
-```
-📁 biblical_knowledge_txt/      # Pełne dokumenty (oryginalne)
-   ├── rok_a_karmie_was.txt
-   ├── rok_b_karmie_was.txt
-   └── ...
+## 📡 API Endpoints
 
-📁 biblical_fragments/          # Standardowy podział
-   ├── rok_a_part_001.txt
-   ├── rok_a_part_002.txt
-   └── ...
+- `GET /` - Strona główna z dokumentacją
+- `GET /api/search?q=słowo` - Wyszukiwanie w tekstach
+- `GET /api/documents` - Lista wszystkich dokumentów
+- `GET /api/document/{id}` - Pobierz konkretny dokument
+- `GET /api/stats` - Statystyki bazy danych
+- `GET /api/health` - Status serwera
 
-📁 biblical_smart_fragments/    # Inteligentny podział (opcjonalny)
-   ├── rok_a_smart_001.txt
-   ├── rok_a_smart_002.txt
-   └── ...
-```
+## 🌐 Wdrożenie na Render.com
 
-## 🔧 Konfiguracja
+### Krok 1: Przygotowanie repozytorium Git
 
-Możesz dostosować parametry w pliku `process_biblical_knowledge.py`:
-
-```python
-self.max_words_per_fragment = 12000  # Zmień rozmiar fragmentów
-self.base_url = "..."                # Zmień źródło danych
-```
-
-## 📤 Wgrywanie do Claude Projects
-
-### Krok po kroku:
-1. **Otwórz Claude.ai** w przeglądarce
-2. **Stwórz nowy projekt** lub otwórz istniejący
-3. **Kliknij "Knowledge"** (Wiedza) w menu projektu
-4. **Kliknij "Add content"** (Dodaj treść)
-5. **Wybierz pliki** z folderu `biblical_fragments`:
-   - Zalecane: 5-10 plików na raz
-   - Poczekaj na przetworzenie każdej partii
-6. **Testuj** zadając pytania o wgrane treści
-
-### ⚠️ Limity Claude:
-- Max rozmiar pojedynczego pliku: ~32k tokenów
-- Max liczba plików w projekcie: zależy od planu
-- Sugerowane: zacznij od najważniejszych dokumentów
-
-## 🧠 Inteligentny podział (opcjonalny)
-
-Skrypt `smart_splitter.py` oferuje bardziej zaawansowany podział:
-- Rozpoznaje dni liturgiczne
-- Zachowuje całe homilie/komentarze
-- Dzieli według kontekstu biblijnego
-- Dodaje metadane kontekstowe
-
-Uruchomienie:
 ```bash
-python smart_splitter.py
+cd ~/Documents/KonwersjaDoProjektuClaude
+git init
+git add .
+git commit -m "Initial commit - Biblical API"
 ```
 
-## 📊 Statystyki
+### Krok 2: GitHub
 
-Po zakończeniu procesu znajdziesz:
-- `processing_stats.json` - statystyki pobierania
-- `index_backup.json` - kopia indeksu źródłowego
-- `smart_split_stats.json` - statystyki inteligentnego podziału
+1. Utwórz nowe repozytorium na GitHub
+2. Połącz lokalne repo z GitHub:
+```bash
+git remote add origin https://github.com/TWOJE_KONTO/biblical-api.git
+git branch -M main
+git push -u origin main
+```
+
+### Krok 3: Render.com
+
+1. Zaloguj się na [Render.com](https://render.com)
+2. Kliknij "New +" → "Web Service"
+3. Połącz z GitHub i wybierz swoje repozytorium
+4. Render automatycznie wykryje plik `render.yaml`
+5. Kliknij "Create Web Service"
+
+### Krok 4: Po wdrożeniu
+
+Twoje API będzie dostępne pod adresem:
+```
+https://biblical-api-xxxx.onrender.com
+```
+
+## 🔧 Konfiguracja dla Claude
+
+Po wdrożeniu możesz podać Claude'owi adres swojego API:
+```
+Mam API z tekstami biblijnymi dostępne pod adresem:
+https://biblical-api-xxxx.onrender.com
+
+Możesz je odpytywać używając endpointów:
+- /api/search?q=słowo - do wyszukiwania
+- /api/documents - lista dokumentów
+- /api/document/1 - konkretny dokument
+```
+
+## 📝 Uwagi
+
+- Bezpłatny plan Render może mieć opóźnienia przy pierwszym wywołaniu (cold start)
+- API obsługuje CORS, więc można je wywoływać z dowolnej domeny
+- Baza danych jest tylko do odczytu
 
 ## 🐛 Rozwiązywanie problemów
 
-### "Python nie jest zainstalowany"
-→ Pobierz Python z https://python.org (zaznacz "Add to PATH")
+Jeśli API nie działa:
+1. Sprawdź logi w panelu Render
+2. Upewnij się, że `biblical_index.db` jest w repozytorium
+3. Sprawdź czy wszystkie pliki są poprawnie scommitowane
 
-### "Connection error"
-→ Sprawdź połączenie internetowe
-→ Spróbuj ponownie za kilka minut
+## 📧 Kontakt
 
-### "Permission denied"
-→ Linux/Mac: użyj `chmod +x run_converter.sh`
-→ Windows: uruchom jako administrator
-
-### Brak bibliotek
-→ Uruchom: `pip install -r requirements.txt`
-
-## 📝 Zawartość bazy wiedzy
-
-Baza zawiera **31 dokumentów** (łącznie ponad 2.5 miliona słów):
-
-### Główne kategorie:
-- **Komentarze liturgiczne** (Rok A, B, C - Ojcowie Kościoła) - 3 tomy
-- **Kazania radiowe** (o. Jacek Salij OP) - ponad 140 tys. słów
-- **Komentarze do Ewangelii**:
-  - św. Mateusz (2 części)
-  - św. Marek 
-  - św. Jan
-  - św. Łukasz (2 części)
-- **Listy apostolskie**:
-  - List do Galatów
-  - List do Rzymian
-  - Listy św. Jana i św. Jakuba
-  - List do Hebrajczyków
-  - Listy do Koryntian
-- **Apokalipsa św. Jana**
-- **Dzieje Apostolskie**
-- **Homilie i komentarze** (A. Draguła)
-- **Inne teksty teologiczne**
-
-### Formaty źródłowe:
-- PDF - dokumenty cyfrowe i skanowane
-- EPUB - e-booki teologiczne
-- DOCX - dokumenty tekstowe
-
-## 🤝 Wsparcie
-
-W razie problemów:
-1. Sprawdź sekcję "Rozwiązywanie problemów"
-2. Przejrzyj logi w konsoli
-3. Upewnij się, że masz wszystkie pliki
-
-## 📜 Licencja
-
-Skrypty konwersji są udostępnione do swobodnego użytku.
-Treść komentarzy biblijnych podlega prawom autorskim ich twórców.
-
-## ✅ Checklist przed uruchomieniem
-
-- [ ] Python 3.8+ zainstalowany
-- [ ] Wszystkie pliki w jednym folderze
-- [ ] Połączenie internetowe aktywne
-- [ ] ~500 MB wolnego miejsca
-- [ ] Projekt Claude przygotowany
-
----
-
-**Powodzenia z wgrywaniem wiedzy biblijnej do Claude! 🙏**
+W razie problemów, możesz zapytać Claude o pomoc!

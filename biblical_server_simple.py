@@ -1,262 +1,247 @@
 #!/usr/bin/env python3
 """
-Uproszczony serwer API tekstów biblijnych
-Bez skomplikowanego parsowania - działa stabilnie
+Biblical Knowledge Base API Server - wersja dla Render.com
 """
 
-from flask import Flask, request, jsonify, render_template_string
-from flask_cors import CORS
-import sqlite3
-from contextlib import contextmanager
 import os
+import sqlite3
+import json
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+from pathlib import Path
 
 app = Flask(__name__)
-CORS(app)
+# Włącz CORS dla wszystkich domen (potrzebne dla Claude)
+CORS(app, origins="*")
 
-# ===== BAZA DANYCH =====
+# Ścieżka do bazy danych - używamy lokalnej ścieżki
+DB_PATH = "biblical_index.db"
 
-@contextmanager
-def get_db():
-    conn = sqlite3.connect('biblical_index.db')
+def get_db_connection():
+    """Utwórz połączenie z bazą danych"""
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-    finally:
-        conn.close()
-
-# ===== API ENDPOINTS =====
+    return conn
 
 @app.route('/')
 def home():
-    """Strona główna z dokumentacją"""
-    return render_template_string("""
-<!DOCTYPE html>
-<html>
-<head>
-    <title>📚 API Tekstów Biblijnych</title>
-    <style>
-        body { font-family: Arial; max-width: 1000px; margin: 0 auto; padding: 20px; }
-        h1 { color: #2c3e50; }
-        .endpoint { background: #f4f4f4; padding: 15px; margin: 15px 0; border-radius: 5px; }
-        code { background: #e8e8e8; padding: 3px 8px; border-radius: 3px; }
-        .example { color: #27ae60; text-decoration: none; }
-        .example:hover { text-decoration: underline; }
-    </style>
-</head>
-<body>
-    <h1>📚 API Tekstów Biblijnych</h1>
-    <p>Prosta baza 31 dokumentów teologicznych.</p>
-    
-    <h2>🔍 Dostępne zapytania:</h2>
-    
-    <div class="endpoint">
-        <h3>Wyszukiwanie tekstowe</h3>
-        <code>GET /api/search?q=słowo</code>
-        <p>Szuka podanego słowa we wszystkich dokumentach</p>
-        <p>Przykład: <a class="example" href="/api/search?q=miłosierdzie">/api/search?q=miłosierdzie</a></p>
-    </div>
-    
-    <div class="endpoint">
-        <h3>Lista dokumentów</h3>
-        <code>GET /api/documents</code>
-        <p>Zwraca listę wszystkich dokumentów</p>
-        <p><a class="example" href="/api/documents">/api/documents</a></p>
-    </div>
-    
-    <div class="endpoint">
-        <h3>Pobierz dokument</h3>
-        <code>GET /api/document/{id}</code>
-        <p>Zwraca cały dokument</p>
-        <p>Przykład: <a class="example" href="/api/document/rok_a_karmie_was">/api/document/rok_a_karmie_was</a></p>
-    </div>
-    
-    <div class="endpoint">
-        <h3>Statystyki</h3>
-        <code>GET /api/stats</code>
-        <p>Statystyki bazy danych</p>
-        <p><a class="example" href="/api/stats">/api/stats</a></p>
-    </div>
-    
-    <h2>💡 Jak używać w Claude:</h2>
-    <blockquote>
-        "Sprawdź na https://twoj-serwer.onrender.com/api/search?q=nawrócenie"
-    </blockquote>
-</body>
-</html>
-    """)
+    """Strona główna z dokumentacją API"""
+    return '''
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Biblical Knowledge Base API</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+            .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+            h1 { color: #333; }
+            .endpoint { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+            .method { color: #007bff; font-weight: bold; }
+            code { background: #e9ecef; padding: 2px 6px; border-radius: 3px; }
+            .status { color: green; font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>📖 Biblical Knowledge Base API</h1>
+            <p class="status">✅ Status: Online</p>
+            <p>API z bazą 31 tekstów biblijnych. Możesz przeszukiwać i przeglądać dokumenty.</p>
+            
+            <h2>Dostępne endpointy:</h2>
+            
+            <div class="endpoint">
+                <span class="method">GET</span> <code>/api/search?q=słowo</code>
+                <p>Wyszukiwanie w tekstach (np. ?q=miłość)</p>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method">GET</span> <code>/api/documents</code>
+                <p>Lista wszystkich dokumentów</p>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method">GET</span> <code>/api/document/{id}</code>
+                <p>Pobierz konkretny dokument</p>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method">GET</span> <code>/api/stats</code>
+                <p>Statystyki bazy danych</p>
+            </div>
+            
+            <div class="endpoint">
+                <span class="method">GET</span> <code>/api/health</code>
+                <p>Status serwera (dla monitoringu)</p>
+            </div>
+        </div>
+    </body>
+    </html>
+    '''
 
 @app.route('/api/search')
 def search():
-    """Wyszukiwanie w bazie"""
-    query = request.args.get('q', '').strip()
+    """Wyszukiwanie w tekstach"""
+    query = request.args.get('q', '')
     
     if not query:
-        return jsonify({'error': 'Brak parametru q (zapytanie)'}), 400
+        return jsonify({'error': 'Brak parametru wyszukiwania (q)'}), 400
     
-    # Normalizuj zapytanie
-    query_lower = query.lower()
-    
-    with get_db() as conn:
-        cursor = conn.execute("""
-            SELECT f.*, d.title as document_title
-            FROM fragments f
-            JOIN documents d ON f.document_id = d.id
-            WHERE f.search_text LIKE ?
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Wyszukiwanie w tytułach i treściach
+        cursor.execute('''
+            SELECT id, title, content,
+                   SUBSTR(content, MAX(1, INSTR(LOWER(content), LOWER(?)) - 100), 300) as snippet
+            FROM documents 
+            WHERE LOWER(title) LIKE ? OR LOWER(content) LIKE ?
             LIMIT 20
-        """, (f'%{query_lower}%',))
+        ''', (query, f'%{query.lower()}%', f'%{query.lower()}%'))
         
         results = []
-        for row in cursor:
-            # Znajdź kontekst
-            content = row['content']
-            lines = content.split('\n')
-            
-            # Znajdź linie z zapytaniem
-            matching_lines = []
-            for i, line in enumerate(lines):
-                if query_lower in line.lower():
-                    start = max(0, i-2)
-                    end = min(len(lines), i+3)
-                    context = '\n'.join(lines[start:end])
-                    matching_lines.append({
-                        'line_number': i,
-                        'context': context[:500]
-                    })
-                    if len(matching_lines) >= 3:
-                        break
-            
-            if matching_lines:
-                results.append({
-                    'document_id': row['document_id'],
-                    'document_title': row['document_title'],
-                    'fragment_id': row['id'],
-                    'matches': matching_lines
-                })
+        for row in cursor.fetchall():
+            results.append({
+                'id': row['id'],
+                'title': row['title'],
+                'snippet': row['snippet'] + '...' if row['snippet'] else 'Brak podglądu'
+            })
+        
+        conn.close()
+        return jsonify({
+            'query': query,
+            'results_count': len(results),
+            'results': results
+        })
     
-    return jsonify({
-        'query': query,
-        'count': len(results),
-        'results': results
-    })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/documents')
-def list_documents():
-    """Lista wszystkich dokumentów"""
-    with get_db() as conn:
-        cursor = conn.execute("""
-            SELECT id, title, word_count 
-            FROM documents 
-            ORDER BY title
-        """)
+def get_documents():
+    """Pobierz listę wszystkich dokumentów"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute('SELECT id, title, LENGTH(content) as content_length FROM documents ORDER BY id')
         
         documents = []
-        for row in cursor:
+        for row in cursor.fetchall():
             documents.append({
                 'id': row['id'],
                 'title': row['title'],
-                'word_count': row['word_count']
+                'content_length': row['content_length']
             })
-    
-    return jsonify({
-        'count': len(documents),
-        'documents': documents
-    })
-
-@app.route('/api/document/<doc_id>')
-def get_document(doc_id):
-    """Pobierz cały dokument"""
-    with get_db() as conn:
-        # Info o dokumencie
-        doc = conn.execute("""
-            SELECT * FROM documents WHERE id = ?
-        """, (doc_id,)).fetchone()
         
-        if not doc:
+        conn.close()
+        return jsonify({
+            'total_documents': len(documents),
+            'documents': documents
+        })
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/document/<int:doc_id>')
+def get_document(doc_id):
+    """Pobierz konkretny dokument"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute('SELECT * FROM documents WHERE id = ?', (doc_id,))
+        row = cursor.fetchone()
+        
+        if not row:
+            conn.close()
             return jsonify({'error': 'Dokument nie znaleziony'}), 404
         
-        # Fragmenty dokumentu
-        cursor = conn.execute("""
-            SELECT content, section_number 
-            FROM fragments 
-            WHERE document_id = ?
-            ORDER BY section_number
-        """, (doc_id,))
+        document = {
+            'id': row['id'],
+            'title': row['title'],
+            'content': row['content'],
+            'created_at': row['created_at']
+        }
         
-        fragments = []
-        full_text = []
-        for row in cursor:
-            fragments.append({
-                'section': row['section_number'],
-                'preview': row['content'][:200] + '...' if len(row['content']) > 200 else row['content']
-            })
-            full_text.append(row['content'])
+        conn.close()
+        return jsonify(document)
     
-    return jsonify({
-        'document_id': doc['id'],
-        'title': doc['title'],
-        'word_count': doc['word_count'],
-        'fragments_count': len(fragments),
-        'fragments': fragments,
-        'full_text': '\n\n'.join(full_text)
-    })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/stats')
-def stats():
-    """Statystyki bazy"""
-    with get_db() as conn:
-        stats = {}
+def get_stats():
+    """Statystyki bazy danych"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
         
         # Liczba dokumentów
-        stats['documents'] = conn.execute(
-            "SELECT COUNT(*) as cnt FROM documents"
-        ).fetchone()['cnt']
+        cursor.execute('SELECT COUNT(*) as doc_count FROM documents')
+        doc_count = cursor.fetchone()['doc_count']
         
-        # Liczba fragmentów
-        stats['fragments'] = conn.execute(
-            "SELECT COUNT(*) as cnt FROM fragments"
-        ).fetchone()['cnt']
+        # Całkowita długość tekstów
+        cursor.execute('SELECT SUM(LENGTH(content)) as total_chars FROM documents')
+        total_chars = cursor.fetchone()['total_chars']
         
-        # Całkowita liczba słów
-        stats['total_words'] = conn.execute(
-            "SELECT SUM(word_count) as sum FROM documents"
-        ).fetchone()['sum'] or 0
+        # Średnia długość dokumentu
+        avg_length = total_chars // doc_count if doc_count > 0 else 0
         
-        # Top 10 dokumentów
-        cursor = conn.execute("""
-            SELECT title, word_count 
-            FROM documents 
-            ORDER BY word_count DESC 
-            LIMIT 10
-        """)
+        # Najkrótszy i najdłuższy dokument
+        cursor.execute('''
+            SELECT 
+                MIN(LENGTH(content)) as min_length,
+                MAX(LENGTH(content)) as max_length
+            FROM documents
+        ''')
+        row = cursor.fetchone()
         
-        stats['largest_documents'] = [
-            {'title': row['title'], 'words': row['word_count']}
-            for row in cursor
-        ]
+        conn.close()
+        return jsonify({
+            'total_documents': doc_count,
+            'total_characters': total_chars,
+            'average_document_length': avg_length,
+            'shortest_document': row['min_length'],
+            'longest_document': row['max_length']
+        })
     
-    return jsonify(stats)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
-# ===== URUCHOMIENIE =====
+@app.route('/api/health')
+def health_check():
+    """Endpoint dla monitoringu (Render health checks)"""
+    try:
+        # Sprawdź czy baza danych jest dostępna
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT COUNT(*) FROM documents')
+        count = cursor.fetchone()[0]
+        conn.close()
+        
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected',
+            'documents_count': count
+        })
+    except Exception as e:
+        return jsonify({
+            'status': 'unhealthy',
+            'error': str(e)
+        }), 503
 
 if __name__ == '__main__':
+    # Port z zmiennej środowiskowej (Render) lub domyślny 5001
+    port = int(os.environ.get('PORT', 5001))
+    
     # Sprawdź czy baza istnieje
-    if not os.path.exists('biblical_index.db'):
-        print("❌ Brak bazy danych!")
-        print("Najpierw uruchom: python deploy_fixed.py")
+    if not os.path.exists(DB_PATH):
+        print(f"⚠️  UWAGA: Baza danych {DB_PATH} nie została znaleziona!")
+        print("Upewnij się, że plik biblical_index.db jest w tym samym folderze co serwer.")
     else:
-        print("""
-    ╔═══════════════════════════════════════╗
-    ║   SERWER API TEKSTÓW BIBLIJNYCH        ║
-    ╚═══════════════════════════════════════╝
+        print(f"✅ Baza danych {DB_PATH} znaleziona")
     
-    🚀 Serwer uruchomiony: http://localhost:5000
-    
-    📝 Testowe zapytania:
-       http://localhost:5000/api/search?q=miłość
-       http://localhost:5000/api/documents
-       http://localhost:5000/api/stats
-    
-    Naciśnij Ctrl+C aby zatrzymać
-        """)
-        
-        app.run(host='0.0.0.0', port=5001, debug=True)
+    # Uruchom serwer
+    print(f"🚀 Uruchamianie serwera na porcie {port}...")
+    app.run(host='0.0.0.0', port=port, debug=False)
